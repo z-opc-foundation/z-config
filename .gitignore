@@ -32,3 +32,7 @@ dist.bak-*/
 # 编译/打包产物一律不入库：可再生、体积大、多仓重复。
 # Rust target / 前端 node_modules / Python 缓存。
 node_modules/
+
+# 前端构建产物不入版本库（2026-12-05 起页面由平台唯一 nginx z-web-nginx 托管，
+# 产物发布到 agent 工作区的 www/config/；见 _verify/zops-channel-20261117/README.md）
+/z-config-web/src/main/resources/static/
