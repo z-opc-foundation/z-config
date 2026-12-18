@@ -28,7 +28,7 @@ public class ConfigCallClient {
     }
 
     private String base() {
-        return "http://" + serverHost + ":" + serverPort + "/config";
+        return "http://" + serverHost + ":" + serverPort + "/api/config";
     }
 
     public Result<String> getConfig(ZConfigQueryRequest request) {

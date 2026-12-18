@@ -55,7 +55,7 @@ public class ConfigCallClientTest {
         port = server.getAddress().getPort();
 
         // --- POST /config/getConfig ---
-        server.createContext("/config/getConfig", new HttpHandler() {
+        server.createContext("/api/config/getConfig", new HttpHandler() {
             @Override
             public void handle(HttpExchange exchange) throws IOException {
                 readBody(exchange);
@@ -65,7 +65,7 @@ public class ConfigCallClientTest {
         });
 
         // --- POST /config/saveConfig ---
-        server.createContext("/config/saveConfig", new HttpHandler() {
+        server.createContext("/api/config/saveConfig", new HttpHandler() {
             @Override
             public void handle(HttpExchange exchange) throws IOException {
                 readBody(exchange);
@@ -75,7 +75,7 @@ public class ConfigCallClientTest {
         });
 
         // --- POST /config/pageConfig ---
-        server.createContext("/config/pageConfig", new HttpHandler() {
+        server.createContext("/api/config/pageConfig", new HttpHandler() {
             @Override
             public void handle(HttpExchange exchange) throws IOException {
                 readBody(exchange);
@@ -216,7 +216,7 @@ public class ConfigCallClientTest {
     public void testMalformedResponse() throws IOException {
         HttpServer badServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         int badPort = badServer.getAddress().getPort();
-        badServer.createContext("/config/getConfig", new HttpHandler() {
+        badServer.createContext("/api/config/getConfig", new HttpHandler() {
             @Override
             public void handle(HttpExchange exchange) throws IOException {
                 sendResponse(exchange, "this is not json");
