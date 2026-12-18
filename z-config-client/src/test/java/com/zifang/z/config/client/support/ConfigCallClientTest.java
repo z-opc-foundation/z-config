@@ -233,4 +233,28 @@ public class ConfigCallClientTest {
             badServer.stop(0);
         }
     }
+
+    @Test
+    public void testInternalTokenHeader() throws IOException {
+        HttpServer tokenServer = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        int tokenPort = tokenServer.getAddress().getPort();
+        final String[] received = new String[1];
+        tokenServer.createContext("/api/config/getConfig", new HttpHandler() {
+            @Override
+            public void handle(HttpExchange exchange) throws IOException {
+                received[0] = exchange.getRequestHeaders().getFirst("X-Z-Internal-Token");
+                readBody(exchange);
+                sendResponse(exchange, "{\"success\":true,\"code\":200,\"message\":\"ok\",\"data\":\"x\"}");
+            }
+        });
+        tokenServer.start();
+        try {
+            ConfigCallClient tokenClient = new ConfigCallClient("127.0.0.1", tokenPort, "tok-123");
+            Result<String> result = tokenClient.getConfig(ZConfigQueryRequest.of("dev", "G", "x.yaml"));
+            assertTrue(result.isSuccess());
+            assertEquals("tok-123", received[0]);
+        } finally {
+            tokenServer.stop(0);
+        }
+    }
 }

@@ -24,15 +24,21 @@ public class ZNamingServiceImpl implements ZNamingService {
     private final String serverHost;
     private final int serverPort;
     private final String namespace;
+    private final String internalToken;
 
     private NamingCallClient namingClient;
     private ZNamingServiceListenerManager listenerManager;
 
     public ZNamingServiceImpl(String serverAddr, String namespace) {
+        this(serverAddr, namespace, null);
+    }
+
+    public ZNamingServiceImpl(String serverAddr, String namespace, String internalToken) {
         String[] parts = serverAddr.split(":");
         this.serverHost = parts[0];
         this.serverPort = parts.length > 1 ? Integer.parseInt(parts[1]) : 8888;
         this.namespace = namespace;
+        this.internalToken = internalToken;
         initClient();
     }
 
@@ -42,11 +48,12 @@ public class ZNamingServiceImpl implements ZNamingService {
         this.serverHost = parts[0];
         this.serverPort = parts.length > 1 ? Integer.parseInt(parts[1]) : 8888;
         this.namespace = properties.getProperty("namespace", "public");
+        this.internalToken = properties.getProperty("internalToken");
         initClient();
     }
 
     private void initClient() {
-        this.namingClient = new NamingCallClient(serverHost, serverPort);
+        this.namingClient = new NamingCallClient(serverHost, serverPort, internalToken);
     }
 
     /**
@@ -56,7 +63,7 @@ public class ZNamingServiceImpl implements ZNamingService {
         if (this.listenerManager == null) {
             this.listenerManager = new ZNamingServiceListenerManager(
                     serverHost, serverPort, namespace,
-                    consumerIp, consumerPort, consumerServiceName);
+                    consumerIp, consumerPort, consumerServiceName, internalToken);
         }
     }
 

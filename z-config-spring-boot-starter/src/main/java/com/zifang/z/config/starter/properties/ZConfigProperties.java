@@ -36,6 +36,9 @@ public class ZConfigProperties {
     /** 鉴权密码 (可选). */
     private String password;
 
+    /** 服务间内部调用令牌 (可选), 经 X-Z-Internal-Token 头传给宿主 SSO 闸门. */
+    private String internalToken;
+
     /** 连接超时 (ms). */
     private long connectTimeoutMs = 5000;
 
@@ -62,6 +65,9 @@ public class ZConfigProperties {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getInternalToken() { return internalToken; }
+    public void setInternalToken(String internalToken) { this.internalToken = internalToken; }
 
     public long getConnectTimeoutMs() { return connectTimeoutMs; }
     public void setConnectTimeoutMs(long connectTimeoutMs) { this.connectTimeoutMs = connectTimeoutMs; }

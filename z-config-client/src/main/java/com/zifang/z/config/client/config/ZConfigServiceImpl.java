@@ -70,13 +70,15 @@ public class ZConfigServiceImpl implements ZConfigService {
         final int sidePort; // Netty 长连接端口
         final ConfigCallClient httpClient;
 
-        ServerEndpoint(String host, int port) {
+        ServerEndpoint(String host, int port, String internalToken) {
             this.host = host;
             this.port = port;
             this.sidePort = Constance.serveBindPort;
-            this.httpClient = new ConfigCallClient(host, port);
+            this.httpClient = new ConfigCallClient(host, port, internalToken);
         }
     }
+
+    private String internalToken;
 
     /**
      * 构造方法：支持单个或多个 server 地址
@@ -85,7 +87,12 @@ public class ZConfigServiceImpl implements ZConfigService {
      * @param nameSpace  命名空间
      */
     public ZConfigServiceImpl(String serverAddr, String nameSpace) {
+        this(serverAddr, nameSpace, null);
+    }
+
+    public ZConfigServiceImpl(String serverAddr, String nameSpace, String internalToken) {
         this.nameSpace = nameSpace;
+        this.internalToken = internalToken;
         this.serverAddrs = parseServerAddrs(serverAddr);
         initEndpoints();
         initListenerManager();
@@ -95,7 +102,12 @@ public class ZConfigServiceImpl implements ZConfigService {
      * 构造方法：直接传入多个 server 地址
      */
     public ZConfigServiceImpl(List<String> serverAddrs, String nameSpace) {
+        this(serverAddrs, nameSpace, null);
+    }
+
+    public ZConfigServiceImpl(List<String> serverAddrs, String nameSpace, String internalToken) {
         this.nameSpace = nameSpace;
+        this.internalToken = internalToken;
         this.serverAddrs = new ArrayList<>(serverAddrs);
         initEndpoints();
         initListenerManager();
@@ -137,7 +149,7 @@ public class ZConfigServiceImpl implements ZConfigService {
             } catch (NumberFormatException e) {
                 throw new IllegalArgumentException("无效的端口号: " + parts[1] + "（地址: " + addr + "）");
             }
-            endpoints.add(new ServerEndpoint(host, port));
+            endpoints.add(new ServerEndpoint(host, port, internalToken));
         }
         log.info("已初始化 {} 个 Server 端点: {}", endpoints.size(), serverAddrs);
     }

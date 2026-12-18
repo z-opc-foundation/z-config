@@ -12,20 +12,30 @@ import com.zifang.z.config.common.model.naming.ZNamingInstanceRegisterRequest;
 import com.zifang.z.config.common.model.naming.ZNamingSubscribeRequest;
 import com.zifang.z.config.common.model.naming.ZNamingUnsubscribeRequest;
 
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 public class NamingCallClient {
 
-    private static final Map<String, String> JSON_HEADERS = Collections.singletonMap("Content-Type", "application/json");
     private final String serverHost;
     private final int serverPort;
+    private final Map<String, String> headers;
     private final HttpExecutor httpExecutor = HttpExecutor.getDefault();
 
     public NamingCallClient(String serverHost, int serverPort) {
+        this(serverHost, serverPort, null);
+    }
+
+    public NamingCallClient(String serverHost, int serverPort, String internalToken) {
         this.serverHost = serverHost;
         this.serverPort = serverPort;
+        Map<String, String> h = new HashMap<>();
+        h.put("Content-Type", "application/json");
+        if (internalToken != null && !internalToken.trim().isEmpty()) {
+            h.put("X-Z-Internal-Token", internalToken);
+        }
+        this.headers = h;
     }
 
     private static String enc(String s) {
@@ -125,12 +135,12 @@ public class NamingCallClient {
     private <T> Result<T> doPostRaw(String url, Object body, Class<T> dataClass) {
         String jsonBody = body != null ? JsonUtil.toJson(body) : "";
         HttpExecutionResult r = httpExecutor.executeByMethodUrl(
-                "POST", url, JSON_HEADERS, jsonBody);
+                "POST", url, headers, jsonBody);
         return parse(r, dataClass);
     }
 
     private <T> Result<T> doGet(String url, TypeReference<T> ref) {
-        HttpExecutionResult r = httpExecutor.executeByMethodUrl("GET", url, null, null);
+        HttpExecutionResult r = httpExecutor.executeByMethodUrl("GET", url, headers, null);
         if (!r.isSuccess()) { return fail(r.getError() == null ? "http error" : r.getError()); }
         return parseJsonResult(r.getBody(), ref);
     }

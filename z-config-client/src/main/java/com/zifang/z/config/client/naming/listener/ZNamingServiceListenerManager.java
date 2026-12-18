@@ -51,22 +51,30 @@ public class ZNamingServiceListenerManager {
         return t;
     });
     private NamingCallClient namingClient;
+    private final String internalToken;
     // 本地UDP监听端口（用于接收服务端推送）
     private int udpPort;
 
     public ZNamingServiceListenerManager(String serverHost, int serverPort, String namespace,
                                          String consumerIp, int consumerPort, String consumerServiceName) {
+        this(serverHost, serverPort, namespace, consumerIp, consumerPort, consumerServiceName, null);
+    }
+
+    public ZNamingServiceListenerManager(String serverHost, int serverPort, String namespace,
+                                         String consumerIp, int consumerPort, String consumerServiceName,
+                                         String internalToken) {
         this.serverHost = serverHost;
         this.serverPort = serverPort;
         this.namespace = namespace;
         this.consumerIp = consumerIp;
         this.consumerPort = consumerPort;
         this.consumerServiceName = consumerServiceName;
+        this.internalToken = internalToken;
         initClient();
     }
 
     private void initClient() {
-        this.namingClient = new NamingCallClient(serverHost, serverPort);
+        this.namingClient = new NamingCallClient(serverHost, serverPort, internalToken);
     }
 
     /**

@@ -21,7 +21,8 @@ public class ZConfigFactory {
 
         ZConfigService zConfigService = new ZConfigServiceImpl(
                 properties.getProperty(Constance.SERVICE_ADDR),
-                properties.getProperty(Constance.NAME_SPACE)
+                properties.getProperty(Constance.NAME_SPACE),
+                properties.getProperty("internalToken")
         );
 
         return zConfigService;
@@ -34,7 +35,8 @@ public class ZConfigFactory {
 
         ZNamingService zNamingService = new ZNamingServiceImpl(
                 properties.getProperty(Constance.SERVICE_ADDR),
-                properties.getProperty(Constance.NAME_SPACE)
+                properties.getProperty(Constance.NAME_SPACE),
+                properties.getProperty("internalToken")
         );
 
         return zNamingService;

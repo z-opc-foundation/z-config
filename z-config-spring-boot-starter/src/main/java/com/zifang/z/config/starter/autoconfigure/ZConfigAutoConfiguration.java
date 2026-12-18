@@ -5,6 +5,7 @@ import com.zifang.z.config.client.config.ZConfigService;
 import com.zifang.z.config.client.naming.ZNamingService;
 import com.zifang.z.config.starter.properties.ZConfigProperties;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfigureOrder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -36,14 +37,14 @@ import java.util.Properties;
 public class ZConfigAutoConfiguration {
 
     @ConditionalOnMissingBean
-    @Bean
+    @Bean(name = "zConfigClientService")
     public ZConfigService zConfigService(ZConfigProperties props) {
         Properties p = toProperties(props);
         return ZConfigFactory.createConfigService(p);
     }
 
     @ConditionalOnMissingBean
-    @Bean
+    @Bean(name = "zNamingClientService")
     public ZNamingService zNamingService(ZConfigProperties props) {
         Properties p = toProperties(props);
         return ZConfigFactory.createNamingService(p);
@@ -52,9 +53,10 @@ public class ZConfigAutoConfiguration {
     @ConditionalOnMissingBean
     @ConditionalOnProperty(prefix = "z.config.naming", name = "auto-register", havingValue = "true", matchIfMissing = true)
     @Bean
-    public ZNamingAutoRegistrar zNamingAutoRegistrar(ZNamingService zNamingService,
-                                                     ZConfigProperties props,
-                                                     Environment environment) {
+    public ZNamingAutoRegistrar zNamingAutoRegistrar(
+            @Qualifier("zNamingClientService") ZNamingService zNamingService,
+            ZConfigProperties props,
+            Environment environment) {
         return new ZNamingAutoRegistrar(zNamingService, props, environment);
     }
 
@@ -64,6 +66,7 @@ public class ZConfigAutoConfiguration {
         p.setProperty("namespace", props.getNamespace());
         if (props.getUsername() != null) p.setProperty("username", props.getUsername());
         if (props.getPassword() != null) p.setProperty("password", props.getPassword());
+        if (props.getInternalToken() != null) p.setProperty("internalToken", props.getInternalToken());
         return p;
     }
 }

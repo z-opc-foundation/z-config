@@ -12,19 +12,29 @@ import com.zifang.z.config.common.model.config.ZConfigPageRequest;
 import com.zifang.z.config.common.model.config.ZConfigQueryRequest;
 import com.zifang.z.config.common.model.config.ZConfigSaveRequest;
 
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 public class ConfigCallClient {
 
-    private static final Map<String, String> JSON_HEADERS = Collections.singletonMap("Content-Type", "application/json");
     private final String serverHost;
     private final int serverPort;
+    private final Map<String, String> headers;
     private final HttpExecutor httpExecutor = HttpExecutor.getDefault();
 
     public ConfigCallClient(String serverHost, int serverPort) {
+        this(serverHost, serverPort, null);
+    }
+
+    public ConfigCallClient(String serverHost, int serverPort, String internalToken) {
         this.serverHost = serverHost;
         this.serverPort = serverPort;
+        Map<String, String> h = new HashMap<>();
+        h.put("Content-Type", "application/json");
+        if (internalToken != null && !internalToken.trim().isEmpty()) {
+            h.put("X-Z-Internal-Token", internalToken);
+        }
+        this.headers = h;
     }
 
     private String base() {
@@ -49,7 +59,7 @@ public class ConfigCallClient {
     private <T> Result<T> doPost(String path, Object body, Class<T> dataClass) {
         String jsonBody = JsonUtil.toJson(body);
         HttpExecutionResult r = httpExecutor.executeByMethodUrl(
-                "POST", base() + path, JSON_HEADERS, jsonBody);
+                "POST", base() + path, headers, jsonBody);
         if (!r.isSuccess()) { return fail(r.getError() == null ? "http error" : r.getError()); }
         return parseJsonResult(r.getBody(), dataClass);
     }
@@ -57,7 +67,7 @@ public class ConfigCallClient {
     private <T> Result<T> doPost(String path, Object body, TypeReference<T> ref) {
         String jsonBody = JsonUtil.toJson(body);
         HttpExecutionResult r = httpExecutor.executeByMethodUrl(
-                "POST", base() + path, JSON_HEADERS, jsonBody);
+                "POST", base() + path, headers, jsonBody);
         if (!r.isSuccess()) { return fail(r.getError() == null ? "http error" : r.getError()); }
         return parseJsonResult(r.getBody(), ref);
     }
