@@ -13,8 +13,6 @@ import com.zifang.z.config.core.service.ZNamingService;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -59,7 +57,7 @@ import java.util.stream.Collectors;
  * @author 开发者
  * @date 2026-02-12
  */
-@Tag(name = "配置中心 - 命名服务")
+@BizApi(tags = { "配置中心 - 命名服务" })
 @RestController
 @RequestMapping("/api/naming")
 public class ZNamingController {
@@ -110,7 +108,7 @@ public class ZNamingController {
      * @param request 注册请求参数
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注册服务实例（完整参数）")
+    
     @PostMapping("/registerInstance")
     @BizApi(summary = "注册服务实例（完整参数）", description = "注册服务实例（完整参数） 功能：支持自定义分组、集群、元数据等所有参数的实例注册 请求方式：POST 请求路径：/naming/registerInstance 请求体：ZNamingInstanceRegisterRequest", tags = { "z-config" })
     public Result<String> registerInstance(@RequestBody @BizParam(name = "request", type = BizField.FieldType.STRING, description = "注册请求参数", position = BizParam.Position.BODY) ZNamingInstanceRegisterRequest request) {
@@ -142,7 +140,7 @@ public class ZNamingController {
      * @param port        实例端口
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注册服务实例（简化参数）")
+    
     @PostMapping("/registerInstance/simple")
     @BizApi(summary = "注册服务实例（简化参数）", description = "注册服务实例（简化参数） 功能：快速注册，使用默认分组（DEFAULT_GROUP）、默认集群（DEFAULT） 请求方式：POST 请求路径：/naming/registerInstance/simple 请求参数：serviceName（服务名）、ip（实例IP）、port（实例端口）", tags = { "z-config" })
     public Result<String> registerInstanceSimple(
@@ -177,7 +175,7 @@ public class ZNamingController {
      * @param clusterName 集群名称
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注册服务实例（指定集群）")
+    
     @PostMapping("/registerInstance/withCluster")
     @BizApi(summary = "注册服务实例（指定集群）", description = "注册服务实例（指定集群） 功能：简化参数 + 自定义集群名，分组使用默认值（DEFAULT_GROUP） 请求方式：POST 请求路径：/naming/registerInstance/withCluster 请求参数：serviceName（服务名）、ip（实例IP）、port（实例端口）、clusterName（集群名）", tags = { "z-config" })
     public Result<String> registerInstanceWithCluster(
@@ -214,7 +212,7 @@ public class ZNamingController {
      * @param namespace   命名空间
      * @return Result<List<ZNamingInstance>> 实例列表
      */
-    @Operation(summary = "查询服务所有实例")
+    
     @GetMapping("/getAllInstances")
     @BizApi(summary = "查询服务所有实例", description = "查询服务所有实例 功能：查询指定服务的所有提供实例（不区分健康状态） 请求方式：GET 请求路径：/naming/getAllInstances 请求参数：serviceName（服务名）、group（分组，默认DEFAULT_GROUP）、namespace（命名空间，默认空）", tags = { "z-config" })
     public Result<List<ZNamingInstance>> getAllInstances(
@@ -247,7 +245,7 @@ public class ZNamingController {
      * @param clusterName 集群名称（可选）
      * @return Result<List<ZNamingInstance>> 符合条件的实例列表
      */
-    @Operation(summary = "按健康状态查询实例")
+    
     @GetMapping("/selectInstances/healthy")
     @BizApi(summary = "查询服务指定健康状态的实例", description = "查询服务指定健康状态的实例 功能：查询指定服务的健康/不健康实例，可选集群过滤 请求方式：GET 请求路径：/naming/selectInstances/healthy 请求参数：serviceName（服务名）、healthy（是否健康）、clusterName（集群名，可选）", tags = { "z-config" })
     public Result<List<ZNamingInstance>> selectInstances(
@@ -279,7 +277,7 @@ public class ZNamingController {
      * @param serviceName 服务名称
      * @return Result<ZNamingInstance> 单个健康实例（无则返回null）
      */
-    @Operation(summary = "查询单个健康实例")
+    
     @GetMapping("/selectOneHealthyInstance")
     @BizApi(summary = "查询服务单个健康实例", description = "查询服务单个健康实例 功能：随机返回指定服务的一个健康实例（基础负载均衡能力） 请求方式：GET 请求路径：/naming/selectOneHealthyInstance 请求参数：serviceName（服务名）", tags = { "z-config" })
     public Result<ZNamingInstance> selectOneHealthyInstance(
@@ -305,7 +303,7 @@ public class ZNamingController {
      * @param request 注销请求参数
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注销服务实例（完整参数）")
+    
     @PostMapping("/deregisterInstance")
     @BizApi(summary = "注销服务实例（完整参数）", description = "注销服务实例（完整参数） 功能：支持自定义分组、集群、命名空间的实例注销 请求方式：DELETE 请求路径：/naming/deregisterInstance 请求体：ZNamingInstanceDeregisterRequest", tags = { "z-config" })
     public Result<String> deregisterInstance(@RequestBody @BizParam(name = "request", type = BizField.FieldType.STRING, description = "注销请求参数", position = BizParam.Position.BODY) ZNamingInstanceDeregisterRequest request) {
@@ -338,7 +336,7 @@ public class ZNamingController {
      * @param port        实例端口
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注销服务实例（简化参数）")
+    
     @PostMapping("/deregisterInstance/simple")
     @BizApi(summary = "注销服务实例（简化参数）", description = "注销服务实例（简化参数） 功能：快速注销，使用默认分组（DEFAULT_GROUP）、默认集群（DEFAULT） 请求方式：DELETE 请求路径：/naming/deregisterInstance/simple 请求参数：serviceName（服务名）、ip（实例IP）、port（实例端口）", tags = { "z-config" })
     public Result<String> deregisterInstanceSimple(
@@ -373,7 +371,7 @@ public class ZNamingController {
      * @param clusterName 集群名称
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "注销服务实例（指定集群）")
+    
     @PostMapping("/deregisterInstance/withCluster")
     @BizApi(summary = "注销服务实例（指定集群）", description = "注销服务实例（指定集群） 功能：简化参数 + 自定义集群名，分组使用默认值（DEFAULT_GROUP） 请求方式：DELETE 请求路径：/naming/deregisterInstance/withCluster 请求参数：serviceName（服务名）、ip（实例IP）、port（实例端口）、clusterName（集群名）", tags = { "z-config" })
     public Result<String> deregisterInstanceWithCluster(
@@ -408,7 +406,7 @@ public class ZNamingController {
      * @param request 订阅请求参数
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "消费实例订阅服务")
+    
     @PostMapping("/subscribe")
     @BizApi(summary = "消费实例订阅服务", description = "消费实例订阅服务 功能：关联消费实例与被订阅服务，支持纯消费/双角色实例 请求方式：POST 请求路径：/naming/subscribe 请求体：ZNamingSubscribeRequest", tags = { "z-config" })
     public Result<String> subscribeService(@RequestBody @BizParam(name = "request", type = BizField.FieldType.STRING, description = "订阅请求参数", position = BizParam.Position.BODY) ZNamingSubscribeRequest request) {
@@ -453,7 +451,7 @@ public class ZNamingController {
      * @param request 取消订阅请求参数
      * @return Result<String> 操作结果（成功/失败提示）
      */
-    @Operation(summary = "消费实例取消订阅服务")
+    
     @PostMapping("/unsubscribe")
     @BizApi(summary = "消费实例取消订阅服务", description = "消费实例取消订阅服务 功能：解除消费实例与被订阅服务的关联 请求方式：POST 请求路径：/naming/unsubscribe 请求体：ZNamingUnsubscribeRequest", tags = { "z-config" })
     public Result<String> unsubscribeService(@RequestBody @BizParam(name = "request", type = BizField.FieldType.STRING, description = "取消订阅请求参数", position = BizParam.Position.BODY) ZNamingUnsubscribeRequest request) {
@@ -496,7 +494,7 @@ public class ZNamingController {
      *
      * @return Result<List<Map<String, Object>>> 服务列表
      */
-    @Operation(summary = "获取已注册服务列表")
+    
     @GetMapping("/listServices")
     @BizApi(summary = "获取服务列表", description = "获取服务列表 功能：查询所有已注册的服务列表 请求方式：GET 请求路径：/naming/listServices", tags = { "z-config" })
     public Result<List<Map<String, Object>>> listServices() {

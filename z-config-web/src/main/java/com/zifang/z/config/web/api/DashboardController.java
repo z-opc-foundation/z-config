@@ -7,8 +7,6 @@ import com.zifang.z.config.core.domain.service.IZInstanceService;
 import com.zifang.z.config.core.domain.service.IZServiceInfoService;
 import com.zifang.z.config.core.server.handler.ServerBusinessHandler;
 import com.zifang.z.meta.api.annotation.BizApi;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,7 +28,7 @@ import java.util.Map;
  *   <li>GET /stats — 获取配置中心核心实体的统计计数</li>
  * </ul>
  */
-@Tag(name = "配置中心 - 仪表盘")
+@BizApi(tags = { "配置中心 - 仪表盘" })
 @RestController
 @RequestMapping("/api/dashboard")
 public class DashboardController {
@@ -54,7 +52,7 @@ public class DashboardController {
      *
      * @return 包含 configCount、serviceCount、instanceCount、namespaceCount 四个键的统一返回结构
      */
-    @Operation(summary = "获取仪表盘统计指标")
+    
     @GetMapping("/stats")
     @BizApi(summary = "获取仪表盘统计指标", description = "获取仪表盘统计指标. 聚合配置项、服务、实例、命名空间(集群)等核心实体的总数,用于首页展示.", tags = { "z-config" })
     public Result<Map<String, Long>> getStats() {
@@ -71,7 +69,7 @@ public class DashboardController {
      * 获取当前集群节点信息（对齐 Nacos 的集群管理功能）
      * 返回当前实例的 IP、端口、活跃监听者数量等信息
      */
-    @Operation(summary = "获取当前节点信息")
+    
     @GetMapping("/node")
     @BizApi(summary = "获取当前集群节点信息（对齐 Nacos 的集群管理功能）", description = "获取当前集群节点信息（对齐 Nacos 的集群管理功能） 返回当前实例的 IP、端口、活跃监听者数量等信息", tags = { "z-config" })
     public Result<Map<String, Object>> getNodeInfo() {

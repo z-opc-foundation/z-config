@@ -10,8 +10,6 @@ import com.zifang.z.config.core.domain.service.IZConfigAuditService;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/config/audit")
-@Tag(name = "011_配置审计日志")
+@BizApi(tags = { "011_配置审计日志" })
 public class ZConfigAuditController {
 
     @Resource
@@ -30,7 +28,7 @@ public class ZConfigAuditController {
      * 分页查询审计日志
      */
     @PostMapping("/page")
-    @Operation(summary = "001_分页查询审计日志")
+    
     @BizApi(summary = "分页查询审计日志", tags = { "z-config" })
     public Result<Pageable<ZConfigAudit>> page(
             @RequestParam(defaultValue = "1")
@@ -84,7 +82,7 @@ public class ZConfigAuditController {
      * 查询单条审计详情
      */
     @GetMapping("/detail")
-    @Operation(summary = "002_查询审计详情")
+    
     @BizApi(summary = "查询单条审计详情", tags = { "z-config" })
     public Result<ZConfigAudit> detail(@RequestParam @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.QUERY) Long id) {
         ZConfigAudit audit = auditService.getById(id);

@@ -10,8 +10,6 @@ import com.zifang.z.config.web.config.TokenContext;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -38,7 +36,7 @@ import java.security.MessageDigest;
  */
 @RestController
 @RequestMapping("/api/config-auth")
-@Tag(name = "配置中心认证")
+@BizApi(tags = { "配置中心认证" })
 public class ConfigAuthController {
 
     private static final int TOKEN_MAX_AGE = 24 * 60 * 60;
@@ -69,7 +67,7 @@ public class ConfigAuthController {
      * @return 登录成功时返回含 token 的响应,失败时返回错误码
      */
     @PostMapping("/login")
-    @Operation(summary = "用户登录")
+    
     @BizApi(summary = "用户登录", description = "用户登录. 仅当宿主环境同时注入了非空的内置引导账号与口令时,才先做一次常量时间比对; 未配置(默认空)则整段跳过,只剩用户表校验 —— 不存在任何可匿名使用的默认凭据。 登录成功后将 token 写入 HttpOnly Cookie 并返回;响应与日志都不回显口令.", tags = { "z-config" })
     public Result<LoginResponse> login(@Valid @RequestBody @BizParam(name = "request", type = BizField.FieldType.STRING, description = "登录请求参数,包含用户名与密码", position = BizParam.Position.BODY) LoginRequest request, HttpServletResponse response) {
         String username = request.getUsername();
@@ -100,7 +98,7 @@ public class ConfigAuthController {
      * @return 成功标识的统一返回结构
      */
     @PostMapping("/logout")
-    @Operation(summary = "用户登出")
+    
     @BizApi(summary = "用户登出", description = "用户登出. 清除 token Cookie 并清理当前线程的用户上下文.", tags = { "z-config" })
     public Result<Object> logout(HttpServletResponse response) {
         Cookie cookie = new Cookie("token", null);
@@ -117,7 +115,7 @@ public class ConfigAuthController {
      * @return 包含当前用户名与昵称的统一返回结构;未登录时返回失败标识
      */
     @GetMapping("/current")
-    @Operation(summary = "获取当前用户信息")
+    
     @BizApi(summary = "获取当前登录用户信息", description = "获取当前登录用户信息.", tags = { "z-config" })
     public Result<LoginResponse> getCurrentUser() {
         TokenContext.UserInfo userInfo = TokenContext.getUserInfo();

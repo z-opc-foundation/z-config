@@ -100,7 +100,7 @@ Central 上传由根 POM 的 `central` profile（source + javadoc + gpg + centra
 | 序列化 | Jackson 2.18.6 + `z-util-parser-json`；SDK 侧统一 `Result` / `Pageable` 来自 `z-util-core` |
 | 加密 | AES/GCM/NoPadding（内容层委托 `z-util AesUtil`），DataKey 封装见 `core/crypto/AESEncryptor` |
 | 日志 | Log4j2（各模块显式引 `log4j-api`，并从 `z-boot-web-starter` 排除 `spring-boot-starter-logging`） |
-| 接口文档 | `Knife4jConfig` 只声明 `OpenAPI` bean（swagger-models），依赖面由 `z-boot-web-starter` 侧提供 |
+| 接口文档 | 由 `z-boot-web-starter` 内置的 z-meta 自研 OpenAPI 提供（`/api/meta/openapi.json` 与 `/api/meta/openapi-ui/`），不再依赖 Knife4j/springdoc |
 | 前端 | React 19.2 + Ant Design 6.3 + Vite 6.2 + axios + react-router 7（`_frontend/`，pnpm 工程） |
 | 构建 | Maven（reactor + flatten `oss`）· pnpm（前端）· Docker（单镜像） |
 
@@ -173,7 +173,7 @@ pnpm build      # 产物 dist/，需手工拷进 web/admin 的 resources/static
 | `/actuator` | 健康端点 |
 
 鉴权由 `TokenInterceptor` 拦 `/**`，放行清单在 `WebConfig`（`/api/config-auth/login`、`/api/config-auth/logout`、
-`/auth/**`、`/doc.html`、`/swagger-ui/**`、`/v3/api-docs/**` 及静态资源）。服务端鉴权总开关是
+`/auth/**`、`/api/meta/openapi.json`、`/api/meta/openapi-ui/**` 及静态资源）。服务端鉴权总开关是
 `z.config.auth.enabled`（默认 `false`，向后兼容），token 从名为 `token` 的 cookie 读取。
 
 ### ⛔ 已下线：Nacos 兼容面（`/nacos/v1/**`）
@@ -208,6 +208,9 @@ z:
     server-addr: 127.0.0.1:8080   # host:port，支持逗号分隔多地址做故障转移
     namespace: dev                # 命名空间（Factory 侧 requireNonNull，缺省即抛）
     auto-refresh: true
+    naming:
+      auto-register: true         # 启动后自动注册命名实例（对应 z.config.naming.auto-register）
+      ip: 127.0.0.1               # 注册用 IP 覆写（对应 z.config.naming.ip）
 ```
 
 ⚠ 实测 `ZConfigAutoConfiguration#toProperties` 只把 `serverAddr` / `namespace` / `username` / `password`

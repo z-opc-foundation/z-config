@@ -10,8 +10,6 @@ import com.zifang.z.config.core.domain.mapper.ZConfigPushHistoryMapper;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @RequestMapping("/api/config/push")
-@Tag(name = "014_推送通知历史")
+@BizApi(tags = { "014_推送通知历史" })
 public class ZConfigPushHistoryController {
 
     @Resource
@@ -30,7 +28,7 @@ public class ZConfigPushHistoryController {
      * 分页查询推送历史
      */
     @PostMapping("/page")
-    @Operation(summary = "001_分页查询推送历史")
+    
     @BizApi(summary = "分页查询推送历史", tags = { "z-config" })
     public Result<Pageable<ZConfigPushHistory>> page(
             @RequestParam(defaultValue = "1")

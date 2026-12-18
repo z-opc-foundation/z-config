@@ -13,8 +13,6 @@ import com.zifang.z.config.core.service.ConfigService;
 import com.zifang.z.meta.api.annotation.BizApi;
 import com.zifang.z.meta.api.annotation.BizField;
 import com.zifang.z.meta.api.annotation.BizParam;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,7 +30,7 @@ import java.time.LocalDateTime;
  */
 @RestController
 @RequestMapping("/api/config/approval")
-@Tag(name = "017_配置审批工作流")
+@BizApi(tags = { "017_配置审批工作流" })
 public class ZConfigApprovalController {
 
     @Resource
@@ -45,7 +43,7 @@ public class ZConfigApprovalController {
      * 提交配置审批
      */
     @PostMapping("/submit")
-    @Operation(summary = "001_提交配置审批")
+    
     @BizApi(summary = "提交配置审批", tags = { "z-config" })
     public Result<String> submit(@RequestBody @BizParam(name = "approval", type = BizField.FieldType.STRING, description = "", position = BizParam.Position.BODY) ZConfigApproval approval) {
         if (approval.getDataId() == null || approval.getAction() == null) {
@@ -64,7 +62,7 @@ public class ZConfigApprovalController {
      * 审批通过
      */
     @PostMapping("/approve")
-    @Operation(summary = "002_审批通过")
+    
     @BizApi(summary = "审批通过", tags = { "z-config" })
     public Result<String> approve(
             @RequestParam @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.QUERY) Long id,
@@ -109,7 +107,7 @@ public class ZConfigApprovalController {
      * 审批拒绝
      */
     @PostMapping("/reject")
-    @Operation(summary = "003_审批拒绝")
+    
     @BizApi(summary = "审批拒绝", tags = { "z-config" })
     public Result<String> reject(
             @RequestParam @BizParam(name = "id", type = BizField.FieldType.INTEGER, description = "", position = BizParam.Position.QUERY) Long id,
@@ -138,7 +136,7 @@ public class ZConfigApprovalController {
      * 查询待审批列表
      */
     @PostMapping("/pending")
-    @Operation(summary = "004_查询待审批列表")
+    
     @BizApi(summary = "查询待审批列表", tags = { "z-config" })
     public Result<Pageable<ZConfigApproval>> pending(
             @RequestParam(defaultValue = "1")
@@ -165,7 +163,7 @@ public class ZConfigApprovalController {
      * 查询审批历史
      */
     @PostMapping("/history")
-    @Operation(summary = "005_查询审批历史")
+    
     @BizApi(summary = "查询审批历史", tags = { "z-config" })
     public Result<Pageable<ZConfigApproval>> history(
             @RequestParam(defaultValue = "1")

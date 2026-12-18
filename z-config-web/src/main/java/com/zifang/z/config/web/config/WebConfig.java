@@ -86,10 +86,10 @@ public class WebConfig implements WebMvcConfigurer {
                         "/auth/**",  // TASK001: 认证相关接口
                         // /api/config/** 和 /api/naming/** 不再排除
                         // 认证由 z.config.auth.enabled 配置开关控制
-                        "/swagger-ui/**", // 排除Swagger文档（开发环境）
-                        "/v3/api-docs/**",
-                        "/doc.html",
-                        "/swagger-resources",
+                        "/api/meta/openapi.json", // 自研 OpenAPI 文档
+                        "/api/meta/openapi-ui/**",
+                        "/api/meta/causes",
+                        "/api/meta/methods",
                         "/", // 首页
                         "/index.html",
                         "/login.html",
