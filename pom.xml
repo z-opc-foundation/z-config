@@ -147,17 +147,17 @@
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-core</artifactId>
-                <version>1.2.4</version>
+                <version>1.2.14</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-parser-json</artifactId>
-                <version>1.2.4</version>
+                <version>1.2.14</version>
             </dependency>
             <dependency>
                 <groupId>io.github.yuku123</groupId>
                 <artifactId>z-util-dsl-kernel</artifactId>
-                <version>1.2.4</version>
+                <version>1.2.14</version>
             </dependency>
             <!-- z-ctc 4A 中心 (SSO 闸门): z-config-web 依赖 z-ctc-sso, 由它的
                  META-INF/spring.factories (EnableAutoConfiguration=SsoAutoConfiguration)

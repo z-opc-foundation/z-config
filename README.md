@@ -207,16 +207,17 @@ z:
     enabled: true                 # 总开关；ZConfigAutoConfiguration 是 @ConditionalOnProperty(havingValue="true")，默认关
     server-addr: 127.0.0.1:8080   # host:port，支持逗号分隔多地址做故障转移
     namespace: dev                # 命名空间（Factory 侧 requireNonNull，缺省即抛）
+    internal-token: ${Z_CONFIG_INTERNAL_TOKEN:}  # 服务间内部调用令牌，经 X-Z-Internal-Token 头传给宿主 SSO 闸门
     auto-refresh: true
     naming:
       auto-register: true         # 启动后自动注册命名实例（对应 z.config.naming.auto-register）
       ip: 127.0.0.1               # 注册用 IP 覆写（对应 z.config.naming.ip）
 ```
 
-⚠ 实测 `ZConfigAutoConfiguration#toProperties` 只把 `serverAddr` / `namespace` / `username` / `password`
-四个键转成 SDK 的 `Properties`；`connect-timeout-ms`、`long-poll-timeout-ms`、`auto-refresh`
+⚠ 实测 `ZConfigAutoConfiguration#toProperties` 把 `serverAddr` / `namespace` / `username` / `password` /
+`internalToken` 五个键转成 SDK 的 `Properties`；`connect-timeout-ms`、`long-poll-timeout-ms`、`auto-refresh`
 虽在 `ZConfigProperties` 里有字段和 getter，但**没有任何消费点**，配了也不生效。
-`username` / `password` 是可选鉴权位，值一律经环境变量注入、不要写进 yml。
+`username` / `password` / `internal-token` 是可选鉴权位，值一律经环境变量注入、不要写进 yml。
 
 纯 Java 应用（不经 starter）走 `ZConfigFactory`：
 

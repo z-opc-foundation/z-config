@@ -1,5 +1,6 @@
 package com.zifang.z.config.web.api;
 
+import com.zifang.util.core.encrypt.ConstantTime;
 import com.zifang.util.core.lang.RandomUtil;
 import com.zifang.util.core.meta.Result;
 import com.zifang.z.config.common.model.auth.LoginRequest;
@@ -16,9 +17,6 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
-
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
 
 /**
  * 配置中心专属认证（临时方案，最终应接入 z-ctc）.
@@ -74,8 +72,8 @@ public class ConfigAuthController {
         String password = request.getPassword();
 
         if (isConfigured(bootstrapUsername) && isConfigured(bootstrapPassword)
-                && constantTimeEquals(username, bootstrapUsername)
-                && constantTimeEquals(password, bootstrapPassword)) {
+                && ConstantTime.equals(username, bootstrapUsername)
+                && ConstantTime.equals(password, bootstrapPassword)) {
             return issueToken(response, username, "管理员");
         }
 
@@ -131,17 +129,6 @@ public class ConfigAuthController {
     /** 仅当值由环境显式注入且非空白时才视为「已配置」;null / 空串 / 全空白一律视为未配置。 */
     private static boolean isConfigured(String value) {
         return value != null && !value.isBlank();
-    }
-
-    /**
-     * 常量时间比较,避免按字节短路泄露口令前缀;任一侧为 null 直接判不匹配(不放行)。
-     */
-    private static boolean constantTimeEquals(String a, String b) {
-        if (a == null || b == null) {
-            return false;
-        }
-        return MessageDigest.isEqual(a.getBytes(StandardCharsets.UTF_8),
-                b.getBytes(StandardCharsets.UTF_8));
     }
 
     /** 签发本地 UUID token 并写入 HttpOnly Cookie;响应只回显用户名/昵称/token,绝不携带口令。 */
