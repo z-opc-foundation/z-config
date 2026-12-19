@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.zifang.util.core.encrypt.MD5Utils;
+import com.zifang.util.core.lang.StringUtil;
 import com.zifang.util.core.meta.BaseStatusCode;
 import com.zifang.util.core.meta.Result;
 import com.zifang.util.core.meta.page.Pageable;
@@ -672,7 +673,7 @@ public class ConfigServiceImpl implements ConfigService {
     }
 
     private static boolean isBlank(String s) {
-        return s == null || s.trim().isEmpty();
+        return StringUtil.isBlank(s);
     }
 }
 
