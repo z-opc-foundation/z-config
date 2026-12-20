@@ -46,6 +46,7 @@
 | 订阅与变更推送 | `ZSubscription` + `/api/naming/subscribe`、`/unsubscribe`；客户端 `ZNamingService#addListener` | 服务端记录订阅关系，客户端长连接回调 `ZNamingListener` |
 | 长连接配置监听 | `ZConfigServiceListenerManager`（client）↔ `NettyServerComponent` + `ServerBusinessHandler`（core） | 自定义协议编解码 + `IdleStateHandler` 心跳 + 指数退避重连（上限 10 次后切换下一个 server 地址） |
 | 多级缓存与故障转移 | `ZConfigServiceImpl#getConfig` | 内存 → 本地快照文件 → 服务端拉取；`serverAddr` 支持逗号分隔多地址轮询切换 |
+| 特性开关 | `FeatureFlagService` + `FeatureFlag`（client）· starter `z.config.feature-flag.*` | 从 z-config 拉取开关 JSON（支持顶层 map 或 `flags` 包装），本地缓存并按 `refresh-interval-ms` 重载；判定 = 总开关 → 灰度标签（`GrayContext` / `X-Gray-Tag`）→ 必需属性全匹配；未定义开关 fail-closed，加载/解析失败保留上次结果 |
 | 控制台鉴权 | `ConfigAuthController`（`/api/config-auth/login`、`/logout`、`/current`）+ `TokenInterceptor` | token 走名为 `token` 的 cookie；开关 `z.config.auth.enabled`（`@Value` 默认 `false`） |
 | 运维视图 | `DashboardController`、`ConfigMetricsController`（`/api/metrics/core`、`/api/metrics/prometheus`）、`ClusterController`、`ZConfigAuditController`、`ZConfigApprovalController`、`ZConfigPushHistoryController`、`ZConfigTagController`、`ZE18nController` | 面板统计、集群节点、审计、发布审批、推送历史、标签、国际化文案 |
 
@@ -61,7 +62,7 @@
 z-config/
 ├── pom.xml                          # 聚合根：parent z-boot-parent:1.2.4，<revision>1.0.12
 ├── z-config-common/                 # 33 个类：协议常量/编解码器 + DTO + enum（Constance、ProtocolConstant、Custom*Codec、ZConfig*Request…）
-├── z-config-client/                 # 12 个类：Java SDK（ZConfigFactory、ZConfigService(Impl)、ZNamingService(Impl)、两级 CallClient、长连接监听管理器）
+├── z-config-client/                 # 15 个类：Java SDK（ZConfigFactory、ZConfigService(Impl)、ZNamingService(Impl)、两级 CallClient、长连接监听管理器、FeatureFlagService/FeatureFlag 特性开关）
 ├── z-config-spring-boot-starter/    # 3 个类：ZConfigAutoConfiguration + ZConfigProperties（前缀 z.config）
 ├── z-config-core/                   # 69 个类：Netty 服务端 + MyBatis-Plus 实体/Mapper/Service + 加密器
 ├── z-config-web/                    # 23 个类：REST Controller（15 个）+ 自动装配 + 拦截器 + 打包进 static/ 的控制台产物
@@ -212,6 +213,11 @@ z:
     naming:
       auto-register: true         # 启动后自动注册命名实例（对应 z.config.naming.auto-register）
       ip: 127.0.0.1               # 注册用 IP 覆写（对应 z.config.naming.ip）
+    feature-flag:
+      enabled: true               # 装配 FeatureFlagService bean（默认 true，仍需 z.config.enabled=true 才生效）
+      group: DEFAULT_GROUP        # 开关配置所在 group
+      data-id: feature-flags      # 开关配置 dataId
+      refresh-interval-ms: 10000  # 本地缓存刷新间隔（0 表示不自动刷新）
 ```
 
 ⚠ 实测 `ZConfigAutoConfiguration#toProperties` 把 `serverAddr` / `namespace` / `username` / `password` /
@@ -264,8 +270,9 @@ mvn -DskipTests install
 
 如实口径（按源码实测，不是"应当通过"）：
 
-- 全仓 JUnit 用例 **29 个**，`@Test` 全部集中在 `z-config-client/src/test`（JUnit 4）：
-  `NamingCallClientTest` 13 + `ConfigCallClientTest` 8 + `ZNamingServiceTest` 5 + `ZConfigTest` 2 + `ZNamingTest` 1。
+- 全仓 JUnit 用例 **35 个**，`@Test` 集中在 `z-config-client/src/test`：
+  `NamingCallClientTest` 13 + `ConfigCallClientTest` 8 + `ZNamingServiceTest` 5 + `ZConfigTest` 2 + `ZNamingTest` 1（以上 JUnit 4）+
+  `FeatureFlagServiceTest` 6（JUnit 5，纯内存 loader，不连服务端）。
 - 其中 **21 个是自洽的**：`ConfigCallClientTest` / `NamingCallClientTest` 在 `@Before` 里用
   `com.sun.net.httpserver.HttpServer` 起本机随机端口假服务端，断言打到 `/config/*`、`/naming/*`。
 - 另外 **8 个是活体联调脚本**：`ZConfigTest` / `ZNamingServiceTest` / `ZNamingTest` 把 `serverAddr`

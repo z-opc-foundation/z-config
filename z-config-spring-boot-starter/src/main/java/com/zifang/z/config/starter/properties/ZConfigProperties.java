@@ -51,6 +51,9 @@ public class ZConfigProperties {
     /** Naming 实例注册配置. */
     private final Naming naming = new Naming();
 
+    /** 特性开关配置. */
+    private final FeatureFlag featureFlag = new FeatureFlag();
+
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
@@ -80,6 +83,8 @@ public class ZConfigProperties {
 
     public Naming getNaming() { return naming; }
 
+    public FeatureFlag getFeatureFlag() { return featureFlag; }
+
     /** Naming 实例注册相关配置. */
     public static class Naming {
 
@@ -94,5 +99,33 @@ public class ZConfigProperties {
 
         public String getIp() { return ip; }
         public void setIp(String ip) { this.ip = ip; }
+    }
+
+    /** 特性开关数据源相关配置. */
+    public static class FeatureFlag {
+
+        /** 是否装配 FeatureFlagService bean. 默认 true（仍需 z.config.enabled=true）. */
+        private boolean enabled = true;
+
+        /** 开关配置所在的 group. */
+        private String group = "DEFAULT_GROUP";
+
+        /** 开关配置 dataId. */
+        private String dataId = "feature-flags";
+
+        /** 本地缓存刷新间隔 (ms), 0 表示不自动刷新. */
+        private long refreshIntervalMs = 10000;
+
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+        public String getGroup() { return group; }
+        public void setGroup(String group) { this.group = group; }
+
+        public String getDataId() { return dataId; }
+        public void setDataId(String dataId) { this.dataId = dataId; }
+
+        public long getRefreshIntervalMs() { return refreshIntervalMs; }
+        public void setRefreshIntervalMs(long refreshIntervalMs) { this.refreshIntervalMs = refreshIntervalMs; }
     }
 }

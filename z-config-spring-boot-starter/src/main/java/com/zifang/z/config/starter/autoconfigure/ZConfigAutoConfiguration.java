@@ -1,7 +1,9 @@
 package com.zifang.z.config.starter.autoconfigure;
 
+import com.zifang.util.core.meta.Result;
 import com.zifang.z.config.client.config.ZConfigFactory;
 import com.zifang.z.config.client.config.ZConfigService;
+import com.zifang.z.config.client.feature.FeatureFlagService;
 import com.zifang.z.config.client.naming.ZNamingService;
 import com.zifang.z.config.starter.properties.ZConfigProperties;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,6 +60,19 @@ public class ZConfigAutoConfiguration {
             ZConfigProperties props,
             Environment environment) {
         return new ZNamingAutoRegistrar(zNamingService, props, environment);
+    }
+
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(prefix = "z.config.feature-flag", name = "enabled", havingValue = "true", matchIfMissing = true)
+    @Bean(name = "zFeatureFlagService")
+    public FeatureFlagService zFeatureFlagService(
+            @Qualifier("zConfigClientService") ZConfigService zConfigService,
+            ZConfigProperties props) {
+        ZConfigProperties.FeatureFlag ff = props.getFeatureFlag();
+        return new FeatureFlagService(() -> {
+            Result<String> r = zConfigService.getConfig(ff.getGroup(), ff.getDataId(), 3000L);
+            return r != null && r.isSuccess() ? r.getData() : null;
+        }, ff.getRefreshIntervalMs());
     }
 
     private static Properties toProperties(ZConfigProperties props) {
