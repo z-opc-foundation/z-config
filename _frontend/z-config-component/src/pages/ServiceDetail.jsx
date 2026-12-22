@@ -106,7 +106,7 @@ const ServiceDetail = () => {
                 ) : (
                     <Table columns={columns} dataSource={instances} loading={loading}
                            rowKey={(record, index) => record?.id ?? record?.key ?? `row-${index}`}
-                           pagination={{pageSize: 10, showTotal: (t) => `共 ${t} 个实例`}}
+                           pagination={{pageSize: 10, showTotal: (t) => `共 ${t} 个实例`, showSizeChanger: true }}
                            locale={{
                                emptyText: (
                                    <EmptyState title="暂无实例" description="服务可能尚未注册实例或实例已下线"/>

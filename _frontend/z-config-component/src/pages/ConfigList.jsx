@@ -381,7 +381,7 @@ const ConfigList = () => {
                     dataSource={historyList}
                     loading={historyLoading}
                     size="small"
-                    pagination={{pageSize: 10, showTotal: t => `共 ${t} 条`}}
+                    pagination={{pageSize: 10, showTotal: t => `共 ${t} 条`, showSizeChanger: true }}
                     rowKey="key"
                 />
             </Drawer>
