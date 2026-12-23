@@ -509,6 +509,8 @@ CREATE TABLE IF NOT EXISTS `z_namespace`
 -- 初始化默认命名空间（对齐 Nacos 的 public 命名空间）
 INSERT IGNORE INTO `z_namespace` (`namespace_id`, `namespace_name`, `namespace_desc`, `config_count`, `max_config_count`)
 VALUES ('DEFAULT_NAMESPACE', '默认命名空间', '系统默认命名空间，未指定 namespace 时使用', 0, 10000);
+INSERT IGNORE INTO `z_namespace` (`namespace_id`, `namespace_name`, `namespace_desc`, `config_count`, `max_config_count`)
+VALUES ('application', '应用启动配置', '各应用启动配置命名空间，dataId 为 repo 名（如 z-team / z-opc）', 0, 10000);
 
 -- 11. 配置管理：审计日志表（对齐 Nacos 的审计系统）
 DROP TABLE IF EXISTS `z_config_audit`;

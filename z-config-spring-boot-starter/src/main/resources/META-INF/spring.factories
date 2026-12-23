@@ -1,0 +1,2 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+com.zifang.z.config.starter.autoconfigure.ZConfigApplicationEnvironmentPostProcessor

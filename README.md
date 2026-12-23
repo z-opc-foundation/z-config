@@ -46,6 +46,7 @@
 | 订阅与变更推送 | `ZSubscription` + `/api/naming/subscribe`、`/unsubscribe`；客户端 `ZNamingService#addListener` | 服务端记录订阅关系，客户端长连接回调 `ZNamingListener` |
 | 长连接配置监听 | `ZConfigServiceListenerManager`（client）↔ `NettyServerComponent` + `ServerBusinessHandler`（core） | 自定义协议编解码 + `IdleStateHandler` 心跳 + 指数退避重连（上限 10 次后切换下一个 server 地址） |
 | 多级缓存与故障转移 | `ZConfigServiceImpl#getConfig` | 内存 → 本地快照文件 → 服务端拉取；`serverAddr` 支持逗号分隔多地址轮询切换 |
+| 应用配置（application 命名空间） | `ApplicationNamespaceInitializer`（core，启动 ensure `application` 命名空间）· `ZConfigApplicationEnvironmentPostProcessor` / `ZConfigApplicationManager`（starter） | 各 repo web 用 `spring.application.name` 作 dataId 启动加载，缺省走代码默认值；推送热刷新 |
 | 特性开关 | `FeatureFlagService` + `FeatureFlag`（client）· starter `z.config.feature-flag.*` | 从 z-config 拉取开关 JSON（支持顶层 map 或 `flags` 包装），本地缓存并按 `refresh-interval-ms` 重载；判定 = 总开关 → 灰度标签（`GrayContext` / `X-Gray-Tag`）→ 必需属性全匹配；未定义开关 fail-closed，加载/解析失败保留上次结果 |
 | 控制台鉴权 | `ConfigAuthController`（`/api/config-auth/login`、`/logout`、`/current`）+ `TokenInterceptor` | token 走名为 `token` 的 cookie；开关 `z.config.auth.enabled`（`@Value` 默认 `false`） |
 | 运维视图 | `DashboardController`、`ConfigMetricsController`（`/api/metrics/core`、`/api/metrics/prometheus`）、`ClusterController`、`ZConfigAuditController`、`ZConfigApprovalController`、`ZConfigPushHistoryController`、`ZConfigTagController`、`ZE18nController` | 面板统计、集群节点、审计、发布审批、推送历史、标签、国际化文案 |
@@ -218,7 +219,22 @@ z:
       group: DEFAULT_GROUP        # 开关配置所在 group
       data-id: feature-flags      # 开关配置 dataId
       refresh-interval-ms: 10000  # 本地缓存刷新间隔（0 表示不自动刷新）
+    connect-timeout-ms: 5000      # 连接超时（毫秒）
+    long-poll-timeout-ms: 30000   # 长轮询超时（毫秒）
+    application:
+      enabled: true               # 启动期拉取应用配置（默认 true，仍需 z.config.enabled=true 才生效）
+      namespace: application      # 应用配置命名空间（服务端启动自动 ensure 存在，dataId = repo 名）
+      group: DEFAULT_GROUP        # 应用配置所在 group
+      data-id: z-opc              # 应用配置 dataId；留空时取 spring.application.name（repo 名）
+      timeout-ms: 3000            # 启动拉取超时（毫秒）
 ```
+
+**应用配置（Nacos 风格）**：各 repo web 只要 `spring.application.name=z-xxx`，在 z-config 的 `application`
+命名空间里放一条 `dataId=z-xxx`、`group=DEFAULT_GROUP` 的配置（YAML 或 Properties 均可），即可在启动期经
+`ZConfigApplicationEnvironmentPostProcessor` 拉取并插入 Environment（优先级低于环境变量/命令行参数、高于本地
+application.yml），所有 `@ConfigurationProperties` 与 `@Value` 都能吃到；运行期经 `ZConfigApplicationManager`
+长连接推送原位刷新并重新绑定。服务端不可达/配置缺省时只记日志，全部走代码里的默认值，不阻断启动。
+标了 `@com.zifang.z.config.starter.ZConfigListener` 的 bean 也会被 `ZConfigApplicationManager` 自动注册监听。
 
 ⚠ 实测 `ZConfigAutoConfiguration#toProperties` 把 `serverAddr` / `namespace` / `username` / `password` /
 `internalToken` 五个键转成 SDK 的 `Properties`；`connect-timeout-ms`、`long-poll-timeout-ms`、`auto-refresh`
@@ -281,6 +297,11 @@ mvn -DskipTests install
 - `z-config-core/src/test` 里**没有** `@Test`：只有手工 `NettyServer` main runner 和
   `AESEncryptorCompatCrossCheck`（与 `z-util AesUtil` 的密文布局对账，需手工触发）。
 - `z-config-admin/src/test` 只有一个占位类 `A.java`。
+- `z-config-spring-boot-starter/src/test` 有 7 个纯内存 JUnit 5 用例（不连服务端）：
+  `ZConfigApplicationEnvironmentPostProcessorTest`（启动期拉取/解析/快照回退降级）+
+  `ZConfigApplicationManagerTest`（推送原位刷新 + rebind + `@ZConfigListener` 回调）。
+- `z-config-client/src/test` 新增 `MessageSerializationTest`（2 个 JUnit 5，长连接消息 JSON 往返）。
+- `z-config-core/src/test` 的 `ReadmeClaimsTest`（JUnit 5，6 个用例）守卫 README 定量主张与源码一致。
 
 结论：`mvn test` 在当前环境**不通**是这套测试写法决定的，不是构建坏了；要绿灯得先把
 依赖真服务端的那 8 个用例挪出默认 surefire 范围，或起一台 z-config server（HTTP + `12888`）再跑。

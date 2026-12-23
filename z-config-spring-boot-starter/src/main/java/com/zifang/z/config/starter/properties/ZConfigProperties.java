@@ -54,6 +54,9 @@ public class ZConfigProperties {
     /** 特性开关配置. */
     private final FeatureFlag featureFlag = new FeatureFlag();
 
+    /** 应用启动配置（Nacos 风格 application 命名空间，dataId 默认取 spring.application.name）. */
+    private final Application application = new Application();
+
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
@@ -84,6 +87,42 @@ public class ZConfigProperties {
     public Naming getNaming() { return naming; }
 
     public FeatureFlag getFeatureFlag() { return featureFlag; }
+
+    public Application getApplication() { return application; }
+
+    /** 应用启动配置相关配置. */
+    public static class Application {
+
+        /** 是否在启动时拉取应用配置 dataId. 默认 true（仍需 z.config.enabled=true）. */
+        private boolean enabled = true;
+
+        /** 应用配置所在命名空间. 默认 application. */
+        private String namespace = "application";
+
+        /** 应用配置所在 group. 默认 DEFAULT_GROUP. */
+        private String group = "DEFAULT_GROUP";
+
+        /** 应用配置 dataId. 留空时取 spring.application.name（即 repo 名，如 z-opc / z-team）. */
+        private String dataId;
+
+        /** 启动拉取超时 (ms). */
+        private long timeoutMs = 3000;
+
+        public boolean isEnabled() { return enabled; }
+        public void setEnabled(boolean enabled) { this.enabled = enabled; }
+
+        public String getNamespace() { return namespace; }
+        public void setNamespace(String namespace) { this.namespace = namespace; }
+
+        public String getGroup() { return group; }
+        public void setGroup(String group) { this.group = group; }
+
+        public String getDataId() { return dataId; }
+        public void setDataId(String dataId) { this.dataId = dataId; }
+
+        public long getTimeoutMs() { return timeoutMs; }
+        public void setTimeoutMs(long timeoutMs) { this.timeoutMs = timeoutMs; }
+    }
 
     /** Naming 实例注册相关配置. */
     public static class Naming {

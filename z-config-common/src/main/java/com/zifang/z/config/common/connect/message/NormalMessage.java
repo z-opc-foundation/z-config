@@ -11,6 +11,9 @@ public class NormalMessage extends Message {
     // 业务参数（JSON格式字符串或POJO）
     private String params;
 
+    public NormalMessage() {
+    }
+
     public NormalMessage(String bizCommand, String params) {
         this.bizCommand = bizCommand;
         this.params = params;

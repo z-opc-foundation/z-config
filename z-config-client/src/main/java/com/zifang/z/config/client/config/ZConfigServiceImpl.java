@@ -218,7 +218,13 @@ public class ZConfigServiceImpl implements ZConfigService {
 
     @Override
     public void addListener(String group, String dataId, ZConfigListener listener) {
-        ConfigKey key = ConfigKey.of(nameSpace, group, dataId);
+        addListener(nameSpace, group, dataId, listener);
+    }
+
+    @Override
+    public void addListener(String namespace, String group, String dataId, ZConfigListener listener) {
+        String ns = (namespace == null || namespace.trim().isEmpty()) ? nameSpace : namespace;
+        ConfigKey key = ConfigKey.of(ns, group, dataId);
         listeners.put(key, listener);
         listenerManager.startLongPolling(key, configMd5Cache.getOrDefault(key, ""));
     }
@@ -283,10 +289,13 @@ public class ZConfigServiceImpl implements ZConfigService {
     // ==================== 本地快照（Snapshot）机制 ====================
 
     /**
-     * 获取配置的本地快照目录：~/.zconfig/snapshot/{namespace}/
+     * 获取配置的本地快照目录：~/.zconfig/snapshot/{key.namespace}/
      */
-    private Path getSnapshotDir() {
-        Path dir = Paths.get(SNAPSHOT_ROOT, nameSpace != null ? nameSpace : "default");
+    private Path getSnapshotDir(ConfigKey key) {
+        String ns = key != null && key.getNameSpace() != null && !key.getNameSpace().trim().isEmpty()
+                ? key.getNameSpace()
+                : (nameSpace != null && !nameSpace.trim().isEmpty() ? nameSpace : "default");
+        Path dir = Paths.get(SNAPSHOT_ROOT, ns);
         try {
             Files.createDirectories(dir);
         } catch (IOException e) {
@@ -296,11 +305,11 @@ public class ZConfigServiceImpl implements ZConfigService {
     }
 
     /**
-     * 生成快照文件名：{group}_{dataId}.snapshot
+     * 生成快照路径：~/.zconfig/snapshot/{namespace}/{group}_{dataId}.snapshot
      */
     private Path getSnapshotPath(ConfigKey key) {
         String safeName = (key.getGroup() + "_" + key.getDataId()).replaceAll("[^a-zA-Z0-9._\\-]", "_");
-        return getSnapshotDir().resolve(safeName + ".snapshot");
+        return getSnapshotDir(key).resolve(safeName + ".snapshot");
     }
 
     /**

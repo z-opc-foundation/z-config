@@ -13,8 +13,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
 
 import java.util.Properties;
@@ -60,6 +62,16 @@ public class ZConfigAutoConfiguration {
             ZConfigProperties props,
             Environment environment) {
         return new ZNamingAutoRegistrar(zNamingService, props, environment);
+    }
+
+    @ConditionalOnMissingBean
+    @Bean
+    public ZConfigApplicationManager zConfigApplicationManager(
+            @Qualifier("zConfigClientService") ZConfigService zConfigService,
+            ZConfigProperties props,
+            ConfigurableEnvironment environment,
+            ApplicationContext applicationContext) {
+        return new ZConfigApplicationManager(zConfigService, props, environment, applicationContext);
     }
 
     @ConditionalOnMissingBean

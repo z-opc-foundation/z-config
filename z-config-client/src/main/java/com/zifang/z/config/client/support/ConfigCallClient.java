@@ -20,13 +20,20 @@ public class ConfigCallClient {
     private final String serverHost;
     private final int serverPort;
     private final Map<String, String> headers;
-    private final HttpExecutor httpExecutor = HttpExecutor.getDefault();
+    private final HttpExecutor httpExecutor;
 
     public ConfigCallClient(String serverHost, int serverPort) {
         this(serverHost, serverPort, null);
     }
 
     public ConfigCallClient(String serverHost, int serverPort, String internalToken) {
+        this(serverHost, serverPort, internalToken, 0L);
+    }
+
+    /**
+     * @param timeoutMs 连接/读/写超时（毫秒），<=0 走默认执行器超时
+     */
+    public ConfigCallClient(String serverHost, int serverPort, String internalToken, long timeoutMs) {
         this.serverHost = serverHost;
         this.serverPort = serverPort;
         Map<String, String> h = new HashMap<>();
@@ -35,6 +42,9 @@ public class ConfigCallClient {
             h.put("X-Z-Internal-Token", internalToken);
         }
         this.headers = h;
+        this.httpExecutor = timeoutMs > 0
+                ? new HttpExecutor(timeoutMs, timeoutMs, timeoutMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+                : HttpExecutor.getDefault();
     }
 
     private String base() {

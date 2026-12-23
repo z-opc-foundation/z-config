@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS `z_namespace` (
 
 INSERT IGNORE INTO `z_namespace` (`namespace_id`, `namespace_name`, `namespace_desc`, `config_count`, `max_config_count`)
 VALUES ('DEFAULT_NAMESPACE', '默认命名空间', '系统默认命名空间，未指定 namespace 时使用', 0, 10000);
+INSERT IGNORE INTO `z_namespace` (`namespace_id`, `namespace_name`, `namespace_desc`, `config_count`, `max_config_count`)
+VALUES ('application', '应用启动配置', '各应用启动配置命名空间，dataId 为 repo 名（如 z-team / z-opc）', 0, 10000);
 
 -- 2.2 审计日志表（对齐 Nacos 审计系统）
 CREATE TABLE IF NOT EXISTS `z_config_audit` (
