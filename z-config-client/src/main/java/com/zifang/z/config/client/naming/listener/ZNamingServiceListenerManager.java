@@ -265,12 +265,13 @@ public class ZNamingServiceListenerManager {
     }
 
     /**
-     * 启动UDP监听（用于接收服务端推送）
+     * 记录期望的 UDP 推送端口（当前为空操作）。
+     * <p>服务端与客户端均未定义 UDP 推送报文格式，变更检测由 {@link #startPolling()} 的 5s 轮询承担；
+     * 这里只记录端口并告警，不再谎称"已启动监听"。
      */
     public void startUdpListener(int port) {
         this.udpPort = port;
-        // TODO: 实现UDP监听，接收服务端推送的变更通知
-        log.info("启动UDP监听端口: {}", port);
+        log.warn("UDP 推送未实现，startUdpListener({}) 为空操作，命名变更仍由 5s 轮询检测", port);
     }
 
     /**
