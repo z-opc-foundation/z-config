@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
  * <p>
  * API 基础路径: /api/config-auth
  * 所属模块: z-config-web
- * 鉴权: 本控制器自身即处理登录与注销,登录态以 Cookie 中的 token 标识
+ * 鉴权: 已完全不产生有效登录态(历史本地 UUID token 拦截器已删除),仅保留端点兼容; 真正鉴权由 SSO 承担
  *
  * <p>主要端点:
  * <ul>

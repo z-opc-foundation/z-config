@@ -48,7 +48,7 @@
 | 多级缓存与故障转移 | `ZConfigServiceImpl#getConfig` | 内存 → 本地快照文件 → 服务端拉取；`serverAddr` 支持逗号分隔多地址轮询切换 |
 | 应用配置（application 命名空间） | `ApplicationNamespaceInitializer`（core，启动 ensure `application` 命名空间）· `ZConfigApplicationEnvironmentPostProcessor` / `ZConfigApplicationManager`（starter） | 各 repo web 用 `spring.application.name` 作 dataId 启动加载，缺省走代码默认值；推送热刷新 |
 | 特性开关 | `FeatureFlagService` + `FeatureFlag`（client）· starter `z.config.feature-flag.*` | 从 z-config 拉取开关 JSON（支持顶层 map 或 `flags` 包装），本地缓存并按 `refresh-interval-ms` 重载；判定 = 总开关 → 灰度标签（`GrayContext` / `X-Gray-Tag`）→ 必需属性全匹配；未定义开关 fail-closed，加载/解析失败保留上次结果 |
-| 控制台鉴权 | `ConfigAuthController`（`/api/config-auth/login`、`/logout`、`/current`）+ `TokenInterceptor` | token 走名为 `token` 的 cookie；开关 `z.config.auth.enabled`（`@Value` 默认 `false`） |
+| 控制台鉴权 | `z-ctc-sso` 的 `SsoInterceptor`（`/api/**` 已受闸门保护） | 历史本地 token 拦截器与开关已移除；`ConfigAuthController` 仅保留兼容端点 |
 | 运维视图 | `DashboardController`、`ConfigMetricsController`（`/api/metrics/core`、`/api/metrics/prometheus`）、`ClusterController`、`ZConfigAuditController`、`ZConfigApprovalController`、`ZConfigPushHistoryController`、`ZConfigTagController`、`ZE18nController` | 面板统计、集群节点、审计、发布审批、推送历史、标签、国际化文案 |
 
 控制面前端（`_frontend/`）实测在用的接口：`/api/dashboard/node`、`/api/dashboard/stats`、`/api/cluster/list`、
@@ -174,9 +174,10 @@ pnpm build      # 产物 dist/，需手工拷进 web/admin 的 resources/static
 | `/api/cluster` · `/api/dashboard` · `/api/metrics` | 集群节点、面板统计、指标 |
 | `/actuator` | 健康端点 |
 
-鉴权由 `TokenInterceptor` 拦 `/**`，放行清单在 `WebConfig`（`/api/config-auth/login`、`/api/config-auth/logout`、
-`/auth/**`、`/api/meta/openapi.json`、`/api/meta/openapi-ui/**` 及静态资源）。服务端鉴权总开关是
-`z.config.auth.enabled`（默认 `false`，向后兼容），token 从名为 `token` 的 cookie 读取。
+鉴权由 `z-ctc-sso` 自动装配的 `SsoInterceptor` 承担，覆盖 `/api/**`；放行清单见 `application.properties` 的
+`sso.exclude-paths`（`/api/config-auth/**`、`/api/public/**`、`/api/auth/**`、`/actuator/**` 及 OpenAPI 文档等）。
+历史本地 token 拦截器及开关已彻底删除，不存在"token 非空即放行"的后门；
+配置写操作的审计操作者只取自已验签的 `ssoUser` 或受信请求属性。
 
 ### ⛔ 已下线：Nacos 兼容面（`/nacos/v1/**`）
 

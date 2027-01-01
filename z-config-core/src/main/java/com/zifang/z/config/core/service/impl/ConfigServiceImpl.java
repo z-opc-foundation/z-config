@@ -400,21 +400,40 @@ public class ConfigServiceImpl implements ConfigService {
                             org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
             if (attrs != null) {
                 HttpServletRequest request = attrs.getRequest();
-                // 优先从 attribute 获取（由 TokenInterceptor 设置）
                 Object user = request.getAttribute("currentUser");
-                if (user != null) {
+                if (user != null && !String.valueOf(user).isBlank()) {
                     return user.toString();
                 }
-                // 其次从 Cookie/Token 获取
-                String token = request.getHeader("Authorization");
-                if (token != null && !token.isEmpty()) {
-                    return "token:" + token.substring(0, Math.min(token.length(), 8)) + "...";
+                Object ssoUser = request.getAttribute("ssoUser");
+                String resolved = resolveIdentity(ssoUser, "getUsername");
+                if (resolved == null) {
+                    resolved = resolveIdentity(ssoUser, "getUserId");
+                }
+                if (resolved != null) {
+                    return resolved;
                 }
             }
         } catch (Exception e) {
             log.debug("获取当前用户失败", e);
         }
         return "anonymous";
+    }
+
+    private static String resolveIdentity(Object target, String getter) {
+        if (target == null) {
+            return null;
+        }
+        try {
+            java.lang.reflect.Method method = target.getClass().getMethod(getter);
+            Object value = method.invoke(target);
+            if (value == null) {
+                return null;
+            }
+            String text = String.valueOf(value).trim();
+            return text.isEmpty() ? null : text;
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     // ==================== 配置 Diff 对比 ====================

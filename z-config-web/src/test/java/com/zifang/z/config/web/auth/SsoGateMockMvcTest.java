@@ -31,6 +31,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -232,8 +233,8 @@ class SsoGateMockMvcTest {
         assertTrue(ssoProperties.getLoginUrl().startsWith("http"),
                 "登录页必须是绝对 URL, 实际: " + ssoProperties.getLoginUrl());
 
-        // 本仓自带的 TokenInterceptor 必须是关着的（它的规则是"token 非空即有效"）
-        assertEquals("false", context.getEnvironment().getProperty("z.config.auth.enabled"),
-                "z.config.auth.enabled 必须显式为 false");
+        // 历史 TokenInterceptor 及其 z.config.auth.enabled 开关已移除，不允许再出现后门配置
+        assertNull(context.getEnvironment().getProperty("z.config.auth.enabled"),
+                "z.config.auth.enabled 不应再存在");
     }
 }

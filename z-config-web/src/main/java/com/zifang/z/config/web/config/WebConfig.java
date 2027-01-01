@@ -1,11 +1,9 @@
 package com.zifang.z.config.web.config;
 
-import jakarta.annotation.Resource;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
-import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
@@ -17,9 +15,6 @@ import java.io.IOException;
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
-
-    @Resource
-    private TokenInterceptor tokenInterceptor;
 
     /**
      * SPA history fallback: 前端 BrowserRouter 刷新 /config 等子路由时 Spring 找不到静态资源
@@ -61,51 +56,6 @@ public class WebConfig implements WebMvcConfigurer {
                         return location.createRelative("index.html");
                     }
                 });
-    }
-
-    @Override
-    public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(tokenInterceptor)
-                .addPathPatterns("/**") // 拦截所有请求
-                .excludePathPatterns( // 排除公开接口（与isPublicUrl逻辑一致，双重保障）
-                        "/api/auth/login",
-                        "/api/auth/register",
-                        "/api/auth/logout",
-                        "/api/public/**",
-                        "/api/config-auth/login",
-                        "/api/config-auth/logout",
-                        // ⚠ 原注释（2026-10-22 TASK-20261022-020 · T3 已失效，保留原文备查）：
-                        // 「Nacos 兼容面走 nacos-client 自己的 accessToken 机制，与本服务 Cookie token 无关，
-                        //   沿用 TokenInterceptor 会把标准 nacos-client 全部挡在门外，等于兼容面失效」
-                        // → 该豁免**已删除**：/nacos/** 不再被排除在 TokenInterceptor 之外。
-                        // ⚠ 2026-10-22 (TASK-20261022-T1 · 兼容面下线)：整段已**作废** ——
-                        //   用户拍板 T1 = 「直接下线」，兼容面**不存在**了，既没有"标准 nacos-client"
-                        //   要接进来，也没有"accessToken 通道"要保留 ⇒ 名单里**不可能**再有 /nacos/**。
-                        //   下线后兼容面路径的落点是 404(见 addResourceHandlers 的 nacos/ 口径),
-                        //   与本拦截器无关；本拦截器名单保持原样(不新增、不删除任何 /nacos 条目)。
-                        "/auth/**",  // TASK001: 认证相关接口
-                        // /api/config/** 和 /api/naming/** 不再排除
-                        // 认证由 z.config.auth.enabled 配置开关控制
-                        "/api/meta/openapi.json", // 自研 OpenAPI 文档
-                        "/api/meta/openapi-ui/**",
-                        "/api/meta/causes",
-                        "/api/meta/methods",
-                        "/", // 首页
-                        "/index.html",
-                        "/login.html",
-                        "/static/**", // 静态资源
-                        "/assets/**", // 前端打包的静态资源
-                        "/css/**",
-                        "/js/**",
-                        "/images/**",
-                        "/**/*.css",
-                        "/**/*.js",
-                        "/**/*.png",
-                        "/**/*.jpg",
-                        "/**/*.svg",
-                        "/**/*.ico",
-                        "/favicon.ico"
-                );
     }
 
     /**

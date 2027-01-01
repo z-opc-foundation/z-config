@@ -24,7 +24,6 @@ import com.zifang.z.config.core.service.ConfigService;
 import com.zifang.z.config.core.service.ZNamingService;
 import com.zifang.z.config.web.config.NacosCompatRetiredPathFilter;
 import com.zifang.z.config.web.config.ZConfigWebAutoConfiguration;
-import com.zifang.z.config.web.config.TokenInterceptor;
 import com.zifang.z.config.web.config.WebConfig;
 import com.alibaba.druid.spring.boot3.autoconfigure.DruidDataSourceAutoConfigure;
 import com.baomidou.mybatisplus.autoconfigure.MybatisPlusAutoConfiguration;
@@ -87,7 +86,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  *
  * <p><b>为什么不用"读源码断言"</b>：本测试<b>不</b>去 grep 源码里的注解，而是
  * ① 启动**真实**的 Spring 上下文（扫描真实的控制器包 {@code com.zifang.z.config.web.api}，
- * 导入真实的 {@link WebConfig} 与 {@link TokenInterceptor}，SSO 闸门由 z-ctc-sso 自动装配带入，
+ * 导入真实的 {@link WebConfig}，SSO 闸门由 z-ctc-sso 自动装配带入，
  * 与生产同一套），② 读**运行时**的 {@link RequestMappingHandlerMapping} handler 表，
  * ③ 用 MockMvc 打**真实请求**。所以"把控制器加回来"这件事会让本测试立刻变红。
  *
@@ -107,7 +106,7 @@ class NacosCompatOfflinePinTest {
      * <ul>
      *   <li>扫描真实的控制器包（真下线要能证明"控制器不在"，就必须让真实控制器有机会进上下文，
      *       而不是拿个替身顶上）；</li>
-     *   <li>导入真实的 {@link WebConfig}（SPA 回落口径 + 已退役路径硬闸的注册）与 {@link TokenInterceptor}；</li>
+     *   <li>导入真实的 {@link WebConfig}（SPA 回落口径 + 已退役路径硬闸的注册）；</li>
      *   <li>SSO 闸门由 z-ctc-sso 的自动装配带入（口径与生产同一套：application.properties 会被真实加载）。</li>
      * </ul>
      */
@@ -124,7 +123,7 @@ class NacosCompatOfflinePinTest {
             MybatisPlusAutoConfiguration.class
     })
     @ComponentScan(basePackages = "com.zifang.z.config.web.api")
-    @Import({WebConfig.class, TokenInterceptor.class})
+    @Import(WebConfig.class)
     static class OfflineContext {
     }
 
