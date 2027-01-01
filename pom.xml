@@ -90,7 +90,7 @@
              （缺 AutoConfiguration.imports）⇒ Boot3 干净环境拉取会静默不生效；
              1.0.11 还是半截发布（starter 未发）。本地 10-30 源码早已迁 Boot3，
              只是迁后一直没发版 ⇒ 本轮补发。验证：新 jar 须含 .imports。 -->
-        <revision>1.0.12</revision>
+        <revision>1.0.13</revision>
 
         <!-- 版本口径全部由 parent 下发。2026-09-29 迁移删掉的键，逐条按**坐标**对过
              （`parent_preflight.py` 的 `-repo z-config` 第 2/5 节）：
