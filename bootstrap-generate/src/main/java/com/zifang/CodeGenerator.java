@@ -100,7 +100,6 @@ public class CodeGenerator {
 
                     TableDTO tableDTO = new TableDTO(tableName, comment);
                     loadColumns(metaData, tableDTO);
-                    tableDTO.debugPrint();
                     dbDTO.addTable(tableDTO);
                 }
             }

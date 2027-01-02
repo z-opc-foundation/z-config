@@ -97,7 +97,7 @@
                maven.compiler.source/target=8、project.build.sourceEncoding=UTF-8
                    → 父链面值逐字相同（z-boot-parent 的 properties 就是 8/8/UTF-8）；
                util.version=1.0.13
-                   → 键名父链没有，但 fleet 按坐标供 z-util-core / z-util-http / z-util-jdbc /
+                   → 键名父链没有，但 fleet 按坐标供 z-util-core / z-util-http / z-util-db /
                      z-util-parser-json，面值同为 1.0.13 ⇒ 键与那 4 条 DM 条目一起删；
                z-boot.version=1.0.17
                    → parent 按坐标供 z-boot-web-starter / z-boot-datasource-starter / z-boot-base
@@ -234,7 +234,7 @@
                  1) z-boot-dependencies:${z-boot.version}=1.0.17 的 <scope>import</scope> —— parent 已经
                     带着同一坐标的 1.0.19，而且它是**继承来的直接 DM 条目**，本仓再 import 一份旧 BOM
                     顶不过它（README 步骤 5 那条反直觉的 dm 优先级），只会造成 dm 打架。删掉后地板抬一格。
-                 2) z-util-core / z-util-jdbc / z-util-http / z-util-parser-json（原 ${util.version}=1.0.13）
+                 2) z-util-core / z-util-db / z-util-http / z-util-parser-json（原 ${util.version}=1.0.13）
                     —— fleet 按同样四个坐标供 1.0.13，同值 ⇒ 整条删掉。
                  3) z-boot-web-starter / z-boot-datasource-starter / z-boot-base（原 ${z-boot.version}
                     =1.0.17）—— 由 parent 供 1.0.19（z-boot 自家 starter 只能和 z-boot 同版本，
